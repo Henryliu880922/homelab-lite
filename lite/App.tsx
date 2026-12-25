@@ -8,6 +8,7 @@ import { Hardware } from "./Hardware";
 import { Overview } from "./Overview";
 import { Speed } from "./Speed";
 import { Topology } from "./Topology";
+import { applyLang, currentLang, t, type Lang } from "./i18n";
 
 const POLL_MS = 3000;
 const HISTORY_MS = 60000;
@@ -27,7 +28,18 @@ export type Page = (typeof PAGES)[number]["id"];
 
 const pageFromHash = (): Page => PAGES.find((p) => `#${p.id}` === location.hash)?.id ?? "overview";
 
-function Login({ onDone }: { onDone: () => void }) {
+/** Shows the language it switches to, in that language. */
+function LangButton({ onLang }: { onLang: (next: Lang) => void }) {
+  const next = currentLang() === "en" ? "zh" : "en";
+  const name = next === "en" ? "English" : "中文";
+  return (
+    <button type="button" className="link" lang={next === "en" ? "en" : "zh-Hant-TW"} onClick={() => onLang(next)}>
+      {name}
+    </button>
+  );
+}
+
+function Login({ onDone, onLang }: { onDone: () => void; onLang: (next: Lang) => void }) {
   const [password, setPassword] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -52,20 +64,26 @@ function Login({ onDone }: { onDone: () => void }) {
   return (
     <main className="login">
       <HomeLabBrandH size={52} />
-      <h1>HomeLab 精簡版</h1>
+      <h1>{t("HomeLab 精簡版")}</h1>
       <form onSubmit={submit}>
-        <input type="password" value={password} onChange={(e) => setPassword(e.target.value)} placeholder="控制台密碼" aria-label="控制台密碼" autoComplete="current-password" autoFocus />
+        <input type="password" value={password} onChange={(e) => setPassword(e.target.value)} placeholder={t("控制台密碼")} aria-label={t("控制台密碼")} autoComplete="current-password" autoFocus />
         <button type="submit" className="primary" disabled={busy || !password}>
-          {busy ? "登入中" : "登入"}
+          {busy ? t("登入中") : t("登入")}
         </button>
       </form>
-      <p role="alert">{error}</p>
+      <p role="alert">{t(error)}</p>
+      <LangButton onLang={onLang} />
     </main>
   );
 }
 
 export function App() {
   const { dark, toggleTheme } = useTheme();
+  const [, setLang] = useState(currentLang);
+  const switchLang = (next: Lang) => {
+    applyLang(next);
+    setLang(next);
+  };
   const [auth, setAuth] = useState<"checking" | "locked" | "open">("checking");
   const [page, setPage] = useState<Page>(pageFromHash);
   const [state, setState] = useState<State | null>(null);
@@ -170,9 +188,9 @@ export function App() {
     window.scrollTo(0, 0);
   };
 
-  if (auth === "checking") return <main className="login">{offline ? "連不上路由器" : ""}</main>;
-  if (auth === "locked") return <Login onDone={() => setAuth("open")} />;
-  if (!state) return <main className="login">{offline ? "連不上路由器，正在重試" : "正在讀取"}</main>;
+  if (auth === "checking") return <main className="login">{offline ? t("連不上路由器") : ""}</main>;
+  if (auth === "locked") return <Login onDone={() => setAuth("open")} onLang={switchLang} />;
+  if (!state) return <main className="login">{offline ? t("連不上路由器，正在重試") : t("正在讀取")}</main>;
 
   const { system } = state;
   return (
@@ -181,18 +199,19 @@ export function App() {
         <span className="brand">
           <HomeLabBrandH size={22} />
         </span>
-        <h1>{PAGES.find((p) => p.id === page)?.label}</h1>
+        <h1>{t(PAGES.find((p) => p.id === page)?.label ?? "")}</h1>
         <p>{system.model || system.host}</p>
         <span className="vitals">
           {system.tempC != null && `${system.tempC.toFixed(0)}°C`}
-          <span>可用 {Math.round(system.memAvail / 2 ** 20)} MB</span>
+          <span>{t("可用 {0} MB", Math.round(system.memAvail / 2 ** 20))}</span>
         </span>
-        <button type="button" className="icon" onClick={toggleTheme} aria-label={dark ? "切換為淺色" : "切換為深色"} title={dark ? "切換為淺色" : "切換為深色"}>
+        <button type="button" className="icon" onClick={toggleTheme} aria-label={dark ? t("切換為淺色") : t("切換為深色")} title={dark ? t("切換為淺色") : t("切換為深色")}>
           <svg width={16} height={16} viewBox="0 0 20 20" fill="none">
             <circle cx="10" cy="10" r="7.5" stroke="currentColor" strokeWidth="1.6" />
             <path d="M10 2.5A7.5 7.5 0 0 1 10 17.5Z" fill="currentColor" />
           </svg>
         </button>
+        <LangButton onLang={switchLang} />
         <button
           type="button"
           className="link"
@@ -203,26 +222,26 @@ export function App() {
             );
           }}
         >
-          登出
+          {t("登出")}
         </button>
       </header>
-      <nav className="rail" aria-label="頁面">
+      <nav className="rail" aria-label={t("頁面")}>
         {PAGES.map(({ id, label, icon: Icon }) => (
           <button key={id} type="button" aria-current={page === id ? "page" : undefined} onClick={() => go(id)}>
             <Icon size={18} active={page === id} />
-            <span>{label}</span>
+            <span>{t(label)}</span>
           </button>
         ))}
       </nav>
       <main className="content">
         {offline && (
           <p className="note bad" role="status">
-            連不上路由器，下面是最後一次讀到的資料。
+            {t("連不上路由器，下面是最後一次讀到的資料。")}
           </p>
         )}
         {state.notes.map((n) => (
           <p className="note" key={n}>
-            {n}
+            {t(n)}
           </p>
         ))}
         {page === "overview" && <Overview state={state} recent={recent} day={day} go={go} />}

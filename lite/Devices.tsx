@@ -4,6 +4,7 @@ import type { Trends } from "./App";
 import { DeviceGlyph } from "./DeviceGlyph";
 import { hasName, ipKey, labelOf as label, rate } from "./format";
 import { SignalText } from "./Overview";
+import { currentLang, t } from "./i18n";
 
 type Sort = "down" | "up" | "name" | "ip";
 type Link = "" | "wired" | "wifi";
@@ -31,13 +32,13 @@ function Name({ device, onRename }: { device: Device; onRename: (mac: string, na
         <DeviceGlyph device={device} size={34} />
         <span>
           <b>
-            {label(device)} <i className={`dot ${device.online ? "ok" : ""}`} title={device.online ? "在線" : "離線"} />
+            {label(device)} <i className={`dot ${device.online ? "ok" : ""}`} title={device.online ? t("在線") : t("離線")} />
           </b>
           {device.alias && device.name && <small>{device.name}</small>}
-          {!hasName(device) && <small>沒有提供名稱</small>}
+          {!hasName(device) && <small>{t("沒有提供名稱")}</small>}
         </span>
-        <button type="button" className="link" onClick={() => setDraft(device.alias ?? "")} aria-label={`替 ${label(device)} 改名`}>
-          改名
+        <button type="button" className="link" onClick={() => setDraft(device.alias ?? "")} aria-label={t("替 {0} 改名", label(device))}>
+          {t("改名")}
         </button>
       </div>
     );
@@ -57,12 +58,12 @@ function Name({ device, onRename }: { device: Device; onRename: (mac: string, na
   };
   return (
     <form className="name" onSubmit={save}>
-      <input value={draft} maxLength={40} onChange={(e) => setDraft(e.target.value)} placeholder={device.name || device.ip} aria-label="裝置名稱" autoFocus />
+      <input value={draft} maxLength={40} onChange={(e) => setDraft(e.target.value)} placeholder={device.name || device.ip} aria-label={t("裝置名稱")} autoFocus />
       <button type="button" className="quiet" onClick={() => setDraft(null)}>
-        取消
+        {t("取消")}
       </button>
       <button type="submit" className="primary" disabled={busy}>
-        {failed ? "沒存成功，再試一次" : "儲存"}
+        {failed ? t("沒存成功，再試一次") : t("儲存")}
       </button>
     </form>
   );
@@ -84,7 +85,7 @@ export function Devices({ state, trends, onRename }: { state: State; trends: Tre
     const by: Record<Sort, (a: Device, b: Device) => number> = {
       down: (a, b) => (b.downBps ?? -1) - (a.downBps ?? -1),
       up: (a, b) => (b.upBps ?? -1) - (a.upBps ?? -1),
-      name: (a, b) => label(a).localeCompare(label(b), "zh-Hant"),
+      name: (a, b) => label(a).localeCompare(label(b), currentLang() === "en" ? "en" : "zh-Hant"),
       ip: () => 0,
     };
     return state.devices
@@ -98,43 +99,43 @@ export function Devices({ state, trends, onRename }: { state: State; trends: Tre
   return (
     <div className="sections page">
       <div className="filters">
-        <div className="seg" role="group" aria-label="連線方式">
-          {([["", `全部 ${online.length}`], ["wifi", `本機 Wi-Fi ${wireless}`], ["wired", `其他 ${online.length - wireless}`]] as const).map(([id, text]) => (
+        <div className="seg" role="group" aria-label={t("連線方式")}>
+          {([["", t("全部 {0}", online.length)], ["wifi", t("本機 Wi-Fi {0}", wireless)], ["wired", t("其他 {0}", online.length - wireless)]] as const).map(([id, text]) => (
             <button key={id} type="button" aria-pressed={link === id} onClick={() => setLink(id)}>
               {text}
             </button>
           ))}
         </div>
-        <input type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="搜尋名稱、IP 或 MAC" aria-label="搜尋裝置" />
-        <select value={network} onChange={(e) => setNetwork(e.target.value)} aria-label="網段">
-          <option value="">所有網段</option>
+        <input type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder={t("搜尋名稱、IP 或 MAC")} aria-label={t("搜尋裝置")} />
+        <select value={network} onChange={(e) => setNetwork(e.target.value)} aria-label={t("網段")}>
+          <option value="">{t("所有網段")}</option>
           {state.networks.map((n) => (
             <option key={n.name}>{n.name}</option>
           ))}
         </select>
-        <select value={sort} onChange={(e) => setSort(e.target.value as Sort)} aria-label="排序">
-          <option value="down">下載網速</option>
-          <option value="up">上傳網速</option>
-          <option value="name">名稱</option>
+        <select value={sort} onChange={(e) => setSort(e.target.value as Sort)} aria-label={t("排序")}>
+          <option value="down">{t("下載網速")}</option>
+          <option value="up">{t("上傳網速")}</option>
+          <option value="name">{t("名稱")}</option>
           <option value="ip">IP</option>
         </select>
         <label>
-          <input type="checkbox" checked={offline} onChange={(e) => setOffline(e.target.checked)} /> 顯示離線
+          <input type="checkbox" checked={offline} onChange={(e) => setOffline(e.target.checked)} /> {t("顯示離線")}
         </label>
       </div>
       <section>
         {list.length === 0 ? (
-          <p className="empty">沒有符合的裝置。</p>
+          <p className="empty">{t("沒有符合的裝置。")}</p>
         ) : (
           <table>
             <thead>
               <tr>
-                <th>裝置</th>
-                <th>位址</th>
-                <th>接入</th>
-                <th>訊號</th>
-                <th className="num">即時網速</th>
-                <th className="num">連線</th>
+                <th>{t("裝置")}</th>
+                <th>{t("位址")}</th>
+                <th>{t("接入")}</th>
+                <th>{t("訊號")}</th>
+                <th className="num">{t("即時網速")}</th>
+                <th className="num">{t("連線")}</th>
               </tr>
             </thead>
             <tbody>
@@ -145,12 +146,12 @@ export function Devices({ state, trends, onRename }: { state: State; trends: Tre
                   </td>
                   <td>
                     {d.ip || "—"}
-                    {d.static && <small>固定</small>}
+                    {d.static && <small>{t("固定")}</small>}
                     <small className="mac">{d.mac}</small>
                   </td>
                   <td>
                     {d.network || "—"}
-                    <small>{d.wifi ? radioName(state, d.wifi) : d.port ? `有線 ${d.port.toUpperCase()}` : ""}</small>
+                    <small>{d.wifi ? radioName(state, d.wifi) : d.port ? t("有線 {0}", d.port.toUpperCase()) : ""}</small>
                   </td>
                   <td>
                     <SignalText dbm={d.signal} />
@@ -164,7 +165,7 @@ export function Devices({ state, trends, onRename }: { state: State; trends: Tre
                       </span>
                     </span>
                   </td>
-                  <td className="num" data-label="連線">
+                  <td className="num" data-label={t("連線")}>
                     {d.conns}
                   </td>
                 </tr>
@@ -173,7 +174,7 @@ export function Devices({ state, trends, onRename }: { state: State; trends: Tre
           </table>
         )}
       </section>
-      <p className="hint">網速只計算裝置和網際網路之間的流量。同一個網段或跨網段互傳不列入。圖示是依裝置名稱推測的，改名後會跟著變。沒有名稱的裝置會顯示網路卡品牌和 IP 的最後一段；「私人位址裝置」用的是自己產生的 MAC，看不出品牌。</p>
+      <p className="hint">{t("網速只計算裝置和網際網路之間的流量。同一個網段或跨網段互傳不列入。圖示是依裝置名稱推測的，改名後會跟著變。沒有名稱的裝置會顯示網路卡品牌和 IP 的最後一段；「私人位址裝置」用的是自己產生的 MAC，看不出品牌。")}</p>
     </div>
   );
 }

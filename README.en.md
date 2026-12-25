@@ -10,7 +10,7 @@ Based on [imetn/homelab-os](https://github.com/imetn/homelab-os). This is a modi
 
 More pictures: [topology](docs/images/lite-topology.png), [with a switch](docs/images/lite-switch.png). Changes are listed in [RELEASE-NOTES.md](RELEASE-NOTES.md) (Chinese and English).
 
-The web page and the installer messages are in Traditional Chinese only.
+The web page is in Traditional Chinese and English. It follows the browser language and can be switched at the top. The installer messages are in Traditional Chinese only.
 
 ## Tested on
 

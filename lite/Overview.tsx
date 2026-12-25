@@ -6,6 +6,7 @@ import type { Device, RatePoint, State } from "./api";
 import { DeviceGlyph } from "./DeviceGlyph";
 import { bytes, clock, duration, labelOf, rate } from "./format";
 import { RouterPicture } from "./Router";
+import { t } from "./i18n";
 
 const SERVICE_STATE = { running: "執行中", stopped: "沒有執行", loaded: "規則已載入", unloaded: "規則未載入" };
 
@@ -39,13 +40,13 @@ export function Signal({ devices }: { devices: Device[] }) {
   return (
     <section>
       <h2>
-        Wi-Fi 訊號分布
+        {t("Wi-Fi 訊號分布")}
         <small>
-          良好 <b className="ok">{heard.length - weak - poor}</b> 偏弱 <b className="warn">{weak}</b> 很弱 <b className="bad">{poor}</b>
+          {t("良好")} <b className="ok">{heard.length - weak - poor}</b> {t("偏弱")} <b className="warn">{weak}</b> {t("很弱")} <b className="bad">{poor}</b>
         </small>
       </h2>
-      {heard.length === 0 ? <p className="empty">目前沒有裝置連上這台路由器的 Wi-Fi。</p> : <WifiSignalRuler dots={dots} />}
-      <p className="hint">單位是 dBm，越靠右訊號越強。只包含直接連到這台路由器的裝置，看不到連在其他無線基地台或 Mesh 主機上的。</p>
+      {heard.length === 0 ? <p className="empty">{t("目前沒有裝置連上這台路由器的 Wi-Fi。")}</p> : <WifiSignalRuler dots={dots} />}
+      <p className="hint">{t("單位是 dBm，越靠右訊號越強。只包含直接連到這台路由器的裝置，看不到連在其他無線基地台或 Mesh 主機上的。")}</p>
     </section>
   );
 }
@@ -66,24 +67,24 @@ export function Overview({ state, recent, day, go }: { state: State; recent: Rat
       <aside>
         <div className="router">
           <RouterPicture ports={state.ports} />
-          <p>已開機 {duration(s.uptimeSec)}</p>
+          <p>{t("已開機 {0}", duration(s.uptimeSec))}</p>
         </div>
         <div className="counts">
           <span>
             <b>
               {state.ports.filter((p) => p.up).length}/{state.ports.length}
             </b>{" "}
-            網路孔
+            {t("網路孔")}
           </span>
           <span>
             <b>{state.radios?.length ?? 0}</b> Wi-Fi
           </span>
           <span>
-            <b>{online.length}</b> 裝置
+            <b>{online.length}</b> {t("裝置")}
           </span>
         </div>
         {state.wans.length > 1 && (
-          <div className="seg" role="group" aria-label="外網線路">
+          <div className="seg" role="group" aria-label={t("外網線路")}>
             {state.wans.map((w, i) => (
               <button key={w.name} type="button" aria-pressed={i === line} onClick={() => setLine(i)}>
                 <span className={`dot ${w.up ? "ok" : "bad"}`} /> {w.name}
@@ -93,42 +94,42 @@ export function Overview({ state, recent, day, go }: { state: State; recent: Rat
         )}
         {wan && (
           <dl>
-            <dt>狀態</dt>
-            <dd className={wan.up ? "ok" : "bad"}>{wan.up ? `已連線 ${duration(wan.uptimeSec)}` : "未連線"}</dd>
+            <dt>{t("狀態")}</dt>
+            <dd className={wan.up ? "ok" : "bad"}>{wan.up ? t("已連線 {0}", duration(wan.uptimeSec)) : t("未連線")}</dd>
             <dt>IPv4</dt>
             <dd>{wan.ip || "—"}</dd>
-            <dt>延遲</dt>
+            <dt>{t("延遲")}</dt>
             <dd>{wan.latencyMs == null ? "—" : `${wan.latencyMs.toFixed(1)} ms`}</dd>
-            <dt>即時網速</dt>
+            <dt>{t("即時網速")}</dt>
             <dd>
               <span className="up">↑ {rate(wan.upBps)}</span> <span className="down">↓ {rate(wan.downBps)}</span>
             </dd>
           </dl>
         )}
         <h2>
-          路由器
+          {t("路由器")}
           <button type="button" className="link" onClick={() => go("hardware")}>
-            看硬體
+            {t("看硬體")}
           </button>
         </h2>
         <dl>
-          <dt>處理器</dt>
+          <dt>{t("處理器")}</dt>
           <dd>{s.cpuPct == null ? "—" : `${s.cpuPct.toFixed(0)}%`}</dd>
-          <dt>記憶體</dt>
+          <dt>{t("記憶體")}</dt>
           <dd>
-            可用 {bytes(s.memAvail)} / {bytes(s.memTotal)}
+            {t("可用 {0} / {1}", bytes(s.memAvail), bytes(s.memTotal))}
           </dd>
-          <dt>溫度</dt>
+          <dt>{t("溫度")}</dt>
           <dd>{s.tempC == null ? "—" : `${s.tempC.toFixed(0)}°C`}</dd>
-          <dt>連線數</dt>
+          <dt>{t("連線數")}</dt>
           <dd>{s.connections}</dd>
         </dl>
-        <h2>服務</h2>
+        <h2>{t("服務")}</h2>
         <dl>
           {state.services.map((v) => (
             <div className="pair" key={v.name}>
               <dt>{v.name}</dt>
-              <dd className={v.state === "running" || v.state === "loaded" ? "ok" : "bad"}>{SERVICE_STATE[v.state]}</dd>
+              <dd className={v.state === "running" || v.state === "loaded" ? "ok" : "bad"}>{t(SERVICE_STATE[v.state])}</dd>
             </div>
           ))}
         </dl>
@@ -136,17 +137,17 @@ export function Overview({ state, recent, day, go }: { state: State; recent: Rat
       <div className="sections">
         <section>
           <h2>
-            即時網速
+            {t("即時網速")}
             <b className="up">↑ {rate(sum("upBps"))}</b>
             <b className="down">↓ {rate(sum("downBps"))}</b>
-            <small className="end">近 15 分鐘，所有外網合計</small>
+            <small className="end">{t("近 15 分鐘，所有外網合計")}</small>
           </h2>
-          <DualAreaChart upSeries={live.up} downSeries={live.down} timeLabels={live.times} xLabels={[live.times[0], live.times[45], "現在"]} height={220} stretch />
+          <DualAreaChart upSeries={live.up} downSeries={live.down} timeLabels={live.times} xLabels={[live.times[0], live.times[45], t("現在")]} height={220} stretch />
         </section>
         <section>
-          <h2>現在用最多網路</h2>
+          <h2>{t("現在用最多網路")}</h2>
           {busiest.length === 0 ? (
-            <p className="empty">目前沒有裝置在傳資料。</p>
+            <p className="empty">{t("目前沒有裝置在傳資料。")}</p>
           ) : (
             <ul className="busiest">
               {busiest.slice(0, 6).map((d) => (
@@ -162,20 +163,21 @@ export function Overview({ state, recent, day, go }: { state: State; recent: Rat
         </section>
         <section>
           <h2>
-            24 小時流量
+            {t("24 小時流量")}
             <small>
-              上傳 {bytes(dayTotal.up)}，下載 {bytes(dayTotal.down)}
+              {t("上傳 {0}，下載 {1}", bytes(dayTotal.up), bytes(dayTotal.down))}
             </small>
-            <small className="end">每 5 分鐘的平均網速，重新啟動後重新累積</small>
+            <small className="end">{t("每 5 分鐘的平均網速，重新啟動後重新累積")}</small>
           </h2>
-          <DualAreaChart upSeries={past.up} downSeries={past.down} timeLabels={past.times} xLabels={[past.times[0], past.times[144], "現在"]} height={150} stretch />
+          <DualAreaChart upSeries={past.up} downSeries={past.down} timeLabels={past.times} xLabels={[past.times[0], past.times[144], t("現在")]} height={150} stretch />
         </section>
         <Signal devices={state.devices} />
         <section>
           <h2>
-            裝置<small>{online.length} 台在線</small>
+            {t("裝置")}
+            <small>{t("{0} 台在線", online.length)}</small>
             <button type="button" className="link" onClick={() => go("devices")}>
-              看全部
+              {t("看全部")}
             </button>
           </h2>
           <ul className="nets">
@@ -185,7 +187,7 @@ export function Overview({ state, recent, day, go }: { state: State; recent: Rat
                 <li key={n.name}>
                   <b>{n.name}</b>
                   <small>{n.subnet}</small>
-                  <span>{here.length} 台</span>
+                  <span>{t("{0} 台", here.length)}</span>
                 </li>
               );
             })}

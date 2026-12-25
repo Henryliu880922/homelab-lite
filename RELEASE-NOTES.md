@@ -1,5 +1,10 @@
 # 發行說明 / Release notes
 
+## 1.0.0-lite.8
+
+- 新增英文介面。預設跟隨瀏覽器的語言，可以在右上角或登入頁切換，選擇會記在這個瀏覽器。安裝工具的訊息仍是繁體中文。
+  English interface. It follows the browser language and can be switched at the top right or on the login page. The choice is kept in that browser. Installer messages stay in Traditional Chinese.
+
 ## 1.0.0-lite.7
 
 第一個公開版本。只在一台 ASUS RT-AX3000S（OpenWrt 25.12.7）上試用。

@@ -6,6 +6,10 @@
 @import "../src/styles/tokens.css";
 @custom-variant dark (&:where(.dark, .dark *));
 
+/* English page names are wider. */
+:root { --rail: 50px; }
+:root:lang(en) { --rail: 66px; }
+
 body {
   background: var(--u5-canvas);
   color: var(--u5-ink);
@@ -49,16 +53,16 @@ input[type="checkbox"] { min-height: 0; width: 16px; height: 16px; vertical-alig
 .login p { min-height: 24px; color: var(--u5-bad); }
 
 .top { position: fixed; z-index: 3; inset: 0 0 auto 0; height: 44px; display: flex; align-items: center; gap: 12px; padding-right: 16px; background: var(--u5-canvas); border-bottom: 1px solid var(--u5-hairline); }
-.top .brand { display: grid; place-items: center; width: 50px; height: 100%; }
+.top .brand { display: grid; place-items: center; width: var(--rail); height: 100%; }
 .top h1 { height: 100%; display: flex; align-items: center; padding: 0 4px; color: var(--u5-blue); box-shadow: inset 0 -2px var(--u5-blue); }
 .top p { position: absolute; left: 50%; transform: translateX(-50%); color: var(--u5-ink-2); }
 .vitals { margin-left: auto; display: flex; gap: 12px; color: var(--u5-ink-3); }
-.rail { position: fixed; z-index: 3; inset: 44px auto 0 0; width: 50px; display: flex; flex-direction: column; align-items: center; gap: 6px; padding-top: 10px; background: var(--u5-canvas); border-right: 1px solid var(--u5-hairline); }
-.rail button { display: grid; place-items: center; width: 42px; min-height: 46px; padding: 4px 0; border: 0; background: none; color: var(--u5-ink-2); }
+.rail { position: fixed; z-index: 3; inset: 44px auto 0 0; width: var(--rail); display: flex; flex-direction: column; align-items: center; gap: 6px; padding-top: 10px; background: var(--u5-canvas); border-right: 1px solid var(--u5-hairline); }
+.rail button { display: grid; place-items: center; width: calc(var(--rail) - 8px); min-height: 46px; padding: 4px 0; border: 0; background: none; color: var(--u5-ink-2); }
 .rail button span { font-size: 11px; line-height: 1.2; }
 .rail button:hover { background: var(--u5-hover); }
 .rail button[aria-current] { background: var(--u5-selected); color: var(--u5-blue); }
-.content { padding: 44px 0 0 50px; }
+.content { padding: 44px 0 0 var(--rail); }
 .note { margin: 12px 20px 0; padding: 8px 12px; border-radius: var(--u5-r-sm); background: var(--u5-warn-soft); }
 .note.bad { background: var(--u5-bad-soft); color: inherit; }
 
@@ -82,7 +86,7 @@ dd { text-align: right; overflow-wrap: anywhere; }
 .sections > section:last-child { border: 0; }
 .sections section > .hint { margin-top: 10px; }
 .busiest { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 16px 12px; }
-.busiest li { display: grid; justify-items: center; text-align: center; font-size: 12px; min-width: 0; }
+.busiest li { display: grid; align-content: start; justify-items: center; text-align: center; font-size: 12px; min-width: 0; }
 .busiest li > b { max-width: 100%; margin-top: 6px; font-size: 13px; font-weight: 500; overflow-wrap: anywhere; }
 .busiest .glyph { width: 48px !important; height: 48px !important; border-radius: var(--u5-r-md); background: var(--u5-subtle); }
 .nets { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 12px 32px; }
@@ -139,6 +143,7 @@ dd { text-align: right; overflow-wrap: anywhere; }
 .switch-form li { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 5px 0; }
 .switch-form li span { min-width: 0; overflow-wrap: anywhere; }
 .switch-form li small { margin-left: 8px; }
+.switch-form li select { max-width: 60%; }
 .switch-form .actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 16px; }
 .switch-form .remove { margin-right: auto; color: var(--u5-bad); }
 
@@ -182,6 +187,7 @@ td small { display: block; }
 }
 @media (max-width: 719px) {
   body { background: var(--u5-canvas); }
+  .top { gap: 8px; }
   .top p, .vitals span { display: none; }
   .rail { inset: auto 0 0 0; width: auto; flex-direction: row; justify-content: space-around; gap: 0; padding: 4px 4px calc(4px + env(safe-area-inset-bottom)); border: 0; border-top: 1px solid var(--u5-hairline); }
   .rail button { width: 60px; }

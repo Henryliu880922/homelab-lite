@@ -7,6 +7,7 @@ import { labelOf, rate } from "./format";
 import { RouterPicture } from "./Router";
 import { SwitchForm } from "./SwitchForm";
 import { SwitchPorts } from "./SwitchPorts";
+import { currentLang, t } from "./i18n";
 
 interface Group {
   id: string;
@@ -44,7 +45,7 @@ function groupsOf(state: State, by: "network" | "port"): Group[] {
     const id = sw ? `${socket}/${place}` : socket;
     let g = groups.get(id);
     if (!g && sw) {
-      g = { id, title: place ? `第 ${place} 孔` : "未設定孔位", note: "", wifi: false, behind: socket, order: place || 99, devices: [] };
+      g = { id, title: place ? t("第 {0} 孔", place) : t("未設定孔位"), note: "", wifi: false, behind: socket, order: place || 99, devices: [] };
       groups.set(id, g);
     }
     if (!g) {
@@ -52,8 +53,8 @@ function groupsOf(state: State, by: "network" | "port"): Group[] {
       const port = state.ports.find((p) => p.name === id);
       g = {
         id,
-        title: radio ? radio.ssid || id : id ? id.toUpperCase() : "位置不明",
-        note: radio ? `Wi-Fi ${radio.band && `${radio.band} GHz`}` : port?.speed ? `有線 ${port.speed} Mbps` : "",
+        title: radio ? radio.ssid || id : id ? id.toUpperCase() : t("位置不明"),
+        note: radio ? `Wi-Fi ${radio.band && `${radio.band} GHz`}` : port?.speed ? t("有線 {0} Mbps", port.speed) : "",
         wifi: Boolean(d.wifi),
         devices: [],
       };
@@ -61,7 +62,7 @@ function groupsOf(state: State, by: "network" | "port"): Group[] {
     }
     g.devices.push(d);
   }
-  for (const g of groups.values()) if (g.behind) g.note = [...new Set(g.devices.map((d) => d.network).filter(Boolean))].join("、");
+  for (const g of groups.values()) if (g.behind) g.note = [...new Set(g.devices.map((d) => d.network).filter(Boolean))].join(t("、"));
   const rank = (g: Group) => `${g.wifi ? 1 : 0}${g.behind ?? g.id}`;
   return [...groups.values()].sort((a, b) => rank(a).localeCompare(rank(b)) || (a.order ?? 0) - (b.order ?? 0));
 }
@@ -91,7 +92,9 @@ export function Topology({ state, onSwitch }: { state: State; onSwitch: (port: s
   const [editing, setEditing] = useState<string | null>(null);
   const [closed, setClosed] = useState<ReadonlySet<string>>(new Set());
   const compact = useCompactLayout();
-  const groups = useMemo(() => groupsOf(state, by), [state, by]);
+  const lang = currentLang();
+  // The titles are texts, so they are made again in the other language.
+  const groups = useMemo(() => groupsOf(state, by), [state, by, lang]);
   const toggle = (id: string) =>
     setClosed((old) => {
       const next = new Set(old);
@@ -128,21 +131,21 @@ export function Topology({ state, onSwitch }: { state: State; onSwitch: (port: s
     <div className="sections page">
       <section>
         <div className="bar">
-          <div className="seg" role="group" aria-label="分組方式">
+          <div className="seg" role="group" aria-label={t("分組方式")}>
             <button type="button" aria-pressed={by === "network"} onClick={() => setBy("network")}>
-              按網段
+              {t("按網段")}
             </button>
             <button type="button" aria-pressed={by === "port"} onClick={() => setBy("port")}>
-              按網路孔和 Wi-Fi
+              {t("按網路孔和 Wi-Fi")}
             </button>
           </div>
           {wired.map((p) => (
             <button key={p.port} type="button" onClick={() => setEditing(p.port)}>
-              {switches[p.port] ? `編輯 ${p.port.toUpperCase()} 的交換器` : `在 ${p.port.toUpperCase()} 加入交換器`}
+              {switches[p.port] ? t("編輯 {0} 的交換器", p.port.toUpperCase()) : t("在 {0} 加入交換器", p.port.toUpperCase())}
             </button>
           ))}
           <span className="hint">
-            線越粗，流量越大
+            {t("線越粗，流量越大")}
           </span>
         </div>
         {editing && (
@@ -165,7 +168,7 @@ export function Topology({ state, onSwitch }: { state: State; onSwitch: (port: s
                   <IconGlobe size={18} />
                 </span>
                 <b>{w.name}</b>
-                {w.up ? <Rates up={w.upBps} down={w.downBps} /> : <small className="bad">未連線</small>}
+                {w.up ? <Rates up={w.upBps} down={w.downBps} /> : <small className="bad">{t("未連線")}</small>}
               </div>
             ))}
             <div className="tree-router">
@@ -175,9 +178,9 @@ export function Topology({ state, onSwitch }: { state: State; onSwitch: (port: s
             {placed.map((g) => (
               <div key={g.id} className="tree-group">
                 <button type="button" aria-expanded={g.open} onClick={() => toggle(`${by}/${g.id}`)}>
-                  <b>{g.behind ? `${switches[g.behind].name || "交換器"} ${g.title}` : g.title}</b>
+                  <b>{g.behind ? `${switches[g.behind].name || t("交換器")} ${g.title}` : g.title}</b>
                   <small>{g.note}</small>
-                  <em>{g.devices.length} 台</em>
+                  <em>{t("{0} 台", g.devices.length)}</em>
                 </button>
                 {g.open &&
                   g.devices.map((d) => (
@@ -217,7 +220,7 @@ export function Topology({ state, onSwitch }: { state: State; onSwitch: (port: s
                   <IconGlobe size={20} />
                 </span>
                 <b>{w.name}</b>
-                {w.up ? <Rates up={w.upBps} down={w.downBps} /> : <small className="bad">未連線</small>}
+                {w.up ? <Rates up={w.upBps} down={w.downBps} /> : <small className="bad">{t("未連線")}</small>}
               </div>
             ))}
             <div className="node center" style={{ left: X.router, ...top(middle) }}>
@@ -225,14 +228,14 @@ export function Topology({ state, onSwitch }: { state: State; onSwitch: (port: s
               <b>{state.system.model || state.system.host}</b>
             </div>
             {hubs.map((h) => (
-              <button key={h.port} type="button" className="node group hub" style={{ left: X.switch, ...top(h.y) }} title="編輯交換器" onClick={() => setEditing(h.port)}>
+              <button key={h.port} type="button" className="node group hub" style={{ left: X.switch, ...top(h.y) }} title={t("編輯交換器")} onClick={() => setEditing(h.port)}>
                 <span className="badge">
                   <IconServer size={16} />
                 </span>
                 <span>
-                  <b>{h.sw.name || "交換器"}</b>
+                  <b>{h.sw.name || t("交換器")}</b>
                   <small>
-                    {h.port.toUpperCase()}，{h.sw.ports} 孔
+                    {t("{0}，{1} 孔", h.port.toUpperCase(), h.sw.ports)}
                   </small>
                 </span>
               </button>
@@ -265,9 +268,9 @@ export function Topology({ state, onSwitch }: { state: State; onSwitch: (port: s
         )}
         {known.map((port) => {
           const live = state.switchLive?.[port];
-          return live && <SwitchPorts key={port} name={switches[port].name || "交換器"} port={port} uplink={switches[port].uplink || live.uplink} live={live} groups={groups.filter((g) => g.behind === port)} />;
+          return live && <SwitchPorts key={port} name={switches[port].name || t("交換器")} port={port} uplink={switches[port].uplink || live.uplink} live={live} groups={groups.filter((g) => g.behind === port)} />;
         })}
-        <p className="hint">點一下分組可以收合。連在其他無線基地台或 Mesh 主機上的裝置也會列出來，但看不出它連的是哪一台。</p>
+        <p className="hint">{t("點一下分組可以收合。連在其他無線基地台或 Mesh 主機上的裝置也會列出來，但看不出它連的是哪一台。")}</p>
       </section>
     </div>
   );

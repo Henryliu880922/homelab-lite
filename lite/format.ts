@@ -1,3 +1,5 @@
+import { localeTag, t } from "./i18n";
+
 export function rate(bps: number | null | undefined): string {
   if (bps == null) return "—";
   if (bps >= 1e9) return `${(bps / 1e9).toFixed(2)} Gbps`;
@@ -17,12 +19,12 @@ export function duration(sec: number): string {
   const d = Math.floor(sec / 86400);
   const h = Math.floor((sec % 86400) / 3600);
   const m = Math.floor((sec % 3600) / 60);
-  if (d > 0) return `${d} 天 ${h} 小時`;
-  return h > 0 ? `${h} 小時 ${m} 分` : `${m} 分`;
+  if (d > 0) return t("{0} 天 {1} 小時", d, h);
+  return h > 0 ? t("{0} 小時 {1} 分", h, m) : t("{0} 分", m);
 }
 
 export function clock(at: number): string {
-  return new Date(at).toLocaleTimeString("zh-TW", { hour: "2-digit", minute: "2-digit", hour12: false });
+  return new Date(at).toLocaleTimeString(localeTag(), { hour: "2-digit", minute: "2-digit", hour12: false });
 }
 
 export const ipKey = (ip: string): number => ip.split(".").reduce((n, part) => n * 256 + (Number(part) || 0), 0);
@@ -34,7 +36,7 @@ export const hasName = (d: Named): boolean => Boolean(d.alias || d.name);
 /** The name of a device. Without one: the maker and the last part of the address. */
 export const labelOf = (d: Named): string => {
   if (hasName(d)) return d.alias || d.name;
-  const kind = d.vendor || (d.privateMac ? "私人位址裝置" : "");
+  const kind = d.vendor || (d.privateMac ? t("私人位址裝置") : "");
   if (!kind) return d.ip || d.mac;
   return `${kind} ${d.ip ? `.${d.ip.split(".").pop()}` : d.mac.slice(-5)}`;
 };

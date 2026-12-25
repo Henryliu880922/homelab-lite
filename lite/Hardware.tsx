@@ -3,6 +3,7 @@ import type { State } from "./api";
 import { bytes, rate } from "./format";
 import { Signal } from "./Overview";
 import { RouterPicture } from "./Router";
+import { t } from "./i18n";
 
 function Meter({ label, value, detail, pct }: { label: string; value: string; detail?: string; pct?: number }) {
   return (
@@ -31,47 +32,49 @@ export function Hardware({ state }: { state: State }) {
         </div>
       </section>
       <section>
-        <h2>系統</h2>
+        <h2>{t("系統")}</h2>
         <div className="meters">
-          <Meter label="處理器" value={s.cpuPct == null ? "—" : `${s.cpuPct.toFixed(0)}%`} detail={`負載 ${s.load1.toFixed(2)}`} pct={s.cpuPct ?? undefined} />
-          <Meter label="記憶體" value={`可用 ${bytes(s.memAvail)}`} detail={`共 ${bytes(s.memTotal)}，本控制台用 ${bytes(s.selfMem)}`} pct={(1 - s.memAvail / Math.max(s.memTotal, 1)) * 100} />
-          {s.swapTotal > 0 && <Meter label="交換空間" value={`已用 ${bytes(s.swapTotal - s.swapFree)}`} detail={`共 ${bytes(s.swapTotal)}`} pct={(1 - s.swapFree / s.swapTotal) * 100} />}
-          {s.diskTotal > 0 && <Meter label="儲存空間" value={`可用 ${bytes(s.diskFree)}`} detail={`共 ${bytes(s.diskTotal)}`} pct={(1 - s.diskFree / s.diskTotal) * 100} />}
-          <Meter label="溫度" value={s.tempC == null ? "—" : `${s.tempC.toFixed(0)}°C`} />
-          <Meter label="連線數" value={String(s.connections)} />
+          <Meter label={t("處理器")} value={s.cpuPct == null ? "—" : `${s.cpuPct.toFixed(0)}%`} detail={t("負載 {0}", s.load1.toFixed(2))} pct={s.cpuPct ?? undefined} />
+          <Meter label={t("記憶體")} value={t("可用 {0}", bytes(s.memAvail))} detail={t("共 {0}，本控制台用 {1}", bytes(s.memTotal), bytes(s.selfMem))} pct={(1 - s.memAvail / Math.max(s.memTotal, 1)) * 100} />
+          {s.swapTotal > 0 && <Meter label={t("交換空間")} value={t("已用 {0}", bytes(s.swapTotal - s.swapFree))} detail={t("共 {0}", bytes(s.swapTotal))} pct={(1 - s.swapFree / s.swapTotal) * 100} />}
+          {s.diskTotal > 0 && <Meter label={t("儲存空間")} value={t("可用 {0}", bytes(s.diskFree))} detail={t("共 {0}", bytes(s.diskTotal))} pct={(1 - s.diskFree / s.diskTotal) * 100} />}
+          <Meter label={t("溫度")} value={s.tempC == null ? "—" : `${s.tempC.toFixed(0)}°C`} />
+          <Meter label={t("連線數")} value={String(s.connections)} />
         </div>
       </section>
       <section>
-        <h2>網路孔</h2>
+        <h2>{t("網路孔")}</h2>
         <ul className="ports">
           {state.ports.map((p) => (
             <li key={p.name}>
               <PortSocketSvg up={p.up} speedMbps={p.speed} />
               <b>{p.name.toUpperCase()}</b>
-              <small>{p.up ? (p.speed ? `${p.speed} Mbps` : "已連線") : "未連線"}</small>
+              <small>{p.up ? (p.speed ? `${p.speed} Mbps` : t("已連線")) : t("未連線")}</small>
               {p.up && (
                 <span>
-                  收 {rate(p.rxBps)}
-                  <br />送 {rate(p.txBps)}
+                  {t("收 {0}", rate(p.rxBps))}
+                  <br />
+                  {t("送 {0}", rate(p.txBps))}
                 </span>
               )}
-              {p.errors > 0 && <small className="warn">接收錯誤 {p.errors}</small>}
+              {p.errors > 0 && <small className="warn">{t("接收錯誤 {0}", p.errors)}</small>}
             </li>
           ))}
         </ul>
       </section>
       {(state.radios?.length ?? 0) > 0 && (
         <section>
-          <h2>Wi-Fi 網路</h2>
+          <h2>{t("Wi-Fi 網路")}</h2>
           <ul className="nets">
             {state.radios?.map((r) => (
               <li key={r.iface}>
                 <b>{r.ssid || r.iface}</b>
                 <small>
-                  {r.band && `${r.band} GHz，`}頻道 {r.channel || "—"}
-                  {r.mode && `，${r.mode}`}
+                  {r.band && t("{0} GHz，", r.band)}
+                  {t("頻道 {0}", r.channel || "—")}
+                  {r.mode && t("，{0}", r.mode)}
                 </small>
-                <span>{r.clients} 台</span>
+                <span>{t("{0} 台", r.clients)}</span>
               </li>
             ))}
           </ul>

@@ -11,5 +11,6 @@ find dist-lite -type f -exec gzip -9 -n {} \;
 cp -r dist-lite "$OUT/dist"
 cp LICENSE deploy/lite/OUI-LICENSE deploy/lite/README.md deploy/lite/install.sh deploy/lite/homelab-lite.init "$OUT/"
 (cd "$OUT" && find . -type f ! -name SHA256SUMS | sort | xargs sha256sum >SHA256SUMS)
-tar --owner=0 --group=0 -C release -czf "release/homelab-lite-${GOARCH:-arm64}.tar.gz" homelab-lite
+# Plain format: no macOS file attributes, which the tar on the router does not know.
+COPYFILE_DISABLE=1 tar --format=ustar --no-xattrs --owner=0 --group=0 -C release -czf "release/homelab-lite-${GOARCH:-arm64}.tar.gz" homelab-lite
 ls -l release

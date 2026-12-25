@@ -28,7 +28,7 @@ import (
 	"homelab-agent/internal/sysx"
 )
 
-const Version = "1.0.0-lite.7"
+const Version = "1.0.0-lite.8"
 
 func main() {
 	data := flag.String("data", "/etc/homelab-lite", "configuration directory")

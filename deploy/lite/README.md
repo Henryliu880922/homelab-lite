@@ -78,4 +78,4 @@
 需要 Go、Node.js 和 pnpm。執行 `pnpm install`，再執行 `sh deploy/lite/build.sh`。
 
 - 程式在 `agent/cmd/lite`，網頁在 `lite`，安裝檔在 `deploy/lite`。
-- 原專案的 README 和 SECURITY 移到 `docs/upstream`。程式碼裡改過的檔案只有 `.gitignore`、`agent/arch_guards_test.go` 和 `tests/i18n.test.mjs`。後兩個是測試規則，替精簡版加了例外：測試用的私人 IP、裝置改名不寫稽核紀錄、介面只有繁體中文。
+- 原專案的 README 和 SECURITY 移到 `docs/upstream`。程式碼裡改過的檔案只有 `.gitignore`、`agent/arch_guards_test.go` 和 `tests/i18n.test.mjs`。後兩個是測試規則，替精簡版加了例外：測試用的私人 IP、裝置改名不寫稽核紀錄、介面有自己的中英文文字。

@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from "react";
 import type { Device, State, Switch } from "./api";
 import { labelOf } from "./format";
+import { t } from "./i18n";
 
 const SIZES = [4, 5, 6, 8, 9, 10, 12, 16, 18, 20, 24, 26, 28, 48, 52];
 const BLANK: Switch = { name: "", ports: 5, networks: {}, devices: {} };
@@ -41,19 +42,19 @@ export function SwitchForm({ state, port, onSave, onClose }: { state: State; por
     }
   };
   const picker = (kind: "networks" | "devices", key: string, label: string, none: string) => (
-    <select value={value[kind][key] ?? 0} onChange={(e) => place(kind, key, Number(e.target.value))} aria-label={`${label} 接在哪一孔`}>
+    <select value={value[kind][key] ?? 0} onChange={(e) => place(kind, key, Number(e.target.value))} aria-label={t("{0} 接在哪一孔", label)}>
       <option value={0}>{none}</option>
       {Array.from({ length: value.ports }, (_, i) => (
         <option key={i} value={i + 1}>
-          第 {i + 1} 孔
+          {t("第 {0} 孔", i + 1)}
         </option>
       ))}
     </select>
   );
   const follows = (d: Device) => {
-    if (learned[d.mac]) return `自動（第 ${learned[d.mac]} 孔）`;
+    if (learned[d.mac]) return t("自動（第 {0} 孔）", learned[d.mac]);
     const n = value.networks[d.network] ?? found[d.network];
-    return n ? `跟著網段（第 ${n} 孔）` : "未設定";
+    return n ? t("跟著網段（第 {0} 孔）", n) : t("未設定");
   };
   return (
     <form
@@ -63,15 +64,15 @@ export function SwitchForm({ state, port, onSave, onClose }: { state: State; por
         void save({ ...value, name: value.name.trim() });
       }}
     >
-      <h2>{port.toUpperCase()} 後面的交換器</h2>
-      <p className="hint">這裡只影響拓撲圖，不會改交換器或網路設定。有開自動讀取時，下面沒選的會自動判斷。</p>
+      <h2>{t("{0} 後面的交換器", port.toUpperCase())}</h2>
+      <p className="hint">{t("這裡只影響拓撲圖，不會改交換器或網路設定。有開自動讀取時，下面沒選的會自動判斷。")}</p>
       <div className="fields">
         <label>
-          名稱或型號
-          <input value={value.name} maxLength={40} placeholder="例如 Zyxel GS1200-5 v3" onChange={(e) => setValue((v) => ({ ...v, name: e.target.value }))} />
+          {t("名稱或型號")}
+          <input value={value.name} maxLength={40} placeholder={t("例如 Zyxel GS1200-5 v3")} onChange={(e) => setValue((v) => ({ ...v, name: e.target.value }))} />
         </label>
         <label>
-          孔數
+          {t("孔數")}
           <select value={value.ports} onChange={(e) => resize(Number(e.target.value))}>
             {[...new Set([...SIZES, value.ports])].sort((a, b) => a - b).map((n) => (
               <option key={n}>{n}</option>
@@ -79,38 +80,39 @@ export function SwitchForm({ state, port, onSave, onClose }: { state: State; por
           </select>
         </label>
       </div>
-      <h3>自動讀取（SNMP）</h3>
-      <p className="hint">先在交換器的管理頁啟用 SNMP。這裡只會讀取，不需要交換器的管理密碼。位址留空就不讀取。</p>
+      <h3>{t("自動讀取（SNMP）")}</h3>
+      <p className="hint">{t("先在交換器的管理頁啟用 SNMP。這裡只會讀取，不需要交換器的管理密碼。位址留空就不讀取。")}</p>
       <div className="fields">
         <label>
-          交換器位址
+          {t("交換器位址")}
           <input value={value.address ?? ""} maxLength={15} inputMode="decimal" autoComplete="off" onChange={(e) => setValue((v) => ({ ...v, address: e.target.value.trim() }))} />
         </label>
         <label>
-          讀取字串（Get Community）
+          {t("讀取字串（Get Community）")}
           <input
             type="password"
             value={value.community ?? ""}
             maxLength={64}
             autoComplete="new-password"
             required={Boolean(value.address) && !old?.address}
-            placeholder={old?.address ? "已設定，不改就留空" : ""}
+            placeholder={old?.address ? t("已設定，不改就留空") : ""}
             onChange={(e) => setValue((v) => ({ ...v, community: e.target.value.trim() }))}
           />
         </label>
       </div>
-      {live?.error && <p className="bad">{live.error}</p>}
-      <h3>整個網段接在同一孔</h3>
+      {live?.error && <p className="bad">{t(live.error)}</p>}
+      <h3>{t("整個網段接在同一孔")}</h3>
       <ul>
         <li>
           <span>
-            路由器<small>這條線的另一頭是 {port.toUpperCase()}</small>
+            {t("路由器")}
+            <small>{t("這條線的另一頭是 {0}", port.toUpperCase())}</small>
           </span>
-          <select value={value.uplink ?? 0} onChange={(e) => setValue((v) => ({ ...v, uplink: Number(e.target.value) }))} aria-label="路由器接在哪一孔">
-            <option value={0}>{live?.uplink ? `自動（第 ${live.uplink} 孔）` : "未設定"}</option>
+          <select value={value.uplink ?? 0} onChange={(e) => setValue((v) => ({ ...v, uplink: Number(e.target.value) }))} aria-label={t("路由器接在哪一孔")}>
+            <option value={0}>{live?.uplink ? t("自動（第 {0} 孔）", live.uplink) : t("未設定")}</option>
             {Array.from({ length: value.ports }, (_, i) => (
               <option key={i} value={i + 1}>
-                第 {i + 1} 孔
+                {t("第 {0} 孔", i + 1)}
               </option>
             ))}
           </select>
@@ -121,11 +123,11 @@ export function SwitchForm({ state, port, onSave, onClose }: { state: State; por
               {n.name}
               <small>{n.subnet}</small>
             </span>
-            {picker("networks", n.name, n.name, found[n.name] ? `自動（第 ${found[n.name]} 孔）` : "未設定")}
+            {picker("networks", n.name, n.name, found[n.name] ? t("自動（第 {0} 孔）", found[n.name]) : t("未設定"))}
           </li>
         ))}
       </ul>
-      <h3>個別裝置</h3>
+      <h3>{t("個別裝置")}</h3>
       <ul>
         {behind.map((d) => (
           <li key={d.mac}>
@@ -137,18 +139,18 @@ export function SwitchForm({ state, port, onSave, onClose }: { state: State; por
           </li>
         ))}
       </ul>
-      {failed && <p className="bad">沒有存起來，請檢查位址和讀取字串再試一次。</p>}
+      {failed && <p className="bad">{t("沒有存起來，請檢查位址和讀取字串再試一次。")}</p>}
       <div className="actions">
         {old && (
           <button type="button" className="remove" disabled={busy} onClick={() => void save(null)}>
-            從圖上移除
+            {t("從圖上移除")}
           </button>
         )}
         <button type="button" onClick={onClose}>
-          取消
+          {t("取消")}
         </button>
         <button type="submit" className="primary" disabled={busy}>
-          儲存
+          {t("儲存")}
         </button>
       </div>
     </form>
