@@ -147,7 +147,8 @@ func isAllowedProdCIDRBoundary(relPath, line, match string) bool {
 
 func isAllowedRFC1918TestFile(relPath string) bool {
 	switch relPath {
-	case "internal/config/site_test.go",
+	case "cmd/lite/lite_test.go", "cmd/lite/switchread_test.go", // private addresses are what it checks
+		"internal/config/site_test.go",
 		"gateway_inventory_test.go",
 		"tools_test.go",
 		"traffic_countries_test.go":
@@ -1035,6 +1036,8 @@ func TestArch11_AllMutatingRoutesAudited(t *testing.T) {
 	// that do not alter router/network/storage configuration.
 	nonConfigPostExempt := map[string]bool{
 		"/":                                    true,
+		"/api/v1/lite/alias":                   true, // homelab-lite: a label shown on its own page
+		"/api/v1/lite/switch":                  true, // homelab-lite: a drawing on its own page
 		"/api/v1/health":                       true, // read-only health check
 		"/api/v1/telemetry":                    true, // read-only telemetry snapshot
 		"/api/v1/floorplan/pins":               true, // read-only floorplan pins

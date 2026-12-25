@@ -70,6 +70,12 @@ test("I18N02: translations keep their placeholders and contain no Chinese", () =
 
 // Agent text that never reaches the console in this form.
 const AGENT_ONLY = {
+  // homelab-lite has its own page, in Traditional Chinese only.
+  "agent/cmd/lite/layout.go": /./,
+  "agent/cmd/lite/main.go": /./,
+  "agent/cmd/lite/sample.go": /./,
+  "agent/cmd/lite/server.go": /./,
+  "agent/cmd/lite/switchread.go": /./,
   "agent/internal/policy/rescue.go": /./, // bilingual page, see rescue_lang_test.go
   "agent/internal/ops/notify.go": /^发现/, // labels of outgoing notices
   "agent/internal/config/site_proxy.go": /^本机$/,

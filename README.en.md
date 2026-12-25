@@ -1,90 +1,80 @@
-# HomeLab OS
-
-A self-hosted console for a home gateway running OpenWrt. See what every device is doing, control it, and change the network without locking yourself out. One Go program and one web page, no external database, no cloud account.
+# HomeLab Lite
 
 [中文](README.md) | English
 
-**[Live demo](https://homelab-os.yizhe.me)**: all data is made up. Click anything, a reload resets it.
+A monitoring console for OpenWrt routers with very little memory. It shows the state of the router, its WAN lines, devices, Wi-Fi and a switch behind it. It does not change any router setting.
 
-![Overview on a laptop and a phone, with fictional data](docs/images/overview-en.png)
+Based on [imetn/homelab-os](https://github.com/imetn/homelab-os). This is a modified version, not a release by the original author. Please do not report its problems there.
 
-## What it does
+![Overview page, all data is made up](docs/images/lite-overview.png)
 
-- **Network**: live rates per port and device, latency, Wi-Fi, topology, floor plan, and a timeline of what happened
-- **Device controls**: pause, rate limits, weekly schedules and daily quotas, enforced by nftables on the gateway
-- **Proxy**: Mihomo groups, node tests, traffic by device and country, optional automatic exit switching
-- **Speed tests**: internet, LAN and proxy, with history
-- **Storage and containers**: disk health, files, Samba, Docker
-- **Host services and AI access**: register LAN services under each device or gateway, with scoped API tokens, an opt-in stateless MCP endpoint (`/mcp`), and standard Agent Skills (see [`docs/AI_ADAPTATION.md`](docs/AI_ADAPTATION.md))
-- **Safe changes**: every network change is backed up first. A separate guard process rolls it back unless you confirm, and `:4443` stays open as a rescue page
+More pictures: [topology](docs/images/lite-topology.png), [with a switch](docs/images/lite-switch.png). Changes are listed in [RELEASE-NOTES.md](RELEASE-NOTES.md) (Chinese and English).
 
-It works on phones and desktops, in English and Chinese, light and dark.
+The web page and the installer messages are in Traditional Chinese only.
 
-## Before you install
+## Tested on
 
-**It is not promised to work perfectly in your environment.** It was written around the devices in my home and has only been fully verified on them. Other hardware or networks will probably need changes. When something breaks, have your AI assistant read the code, find the cause and adapt it. That is the recommended way to use this project.
+One device: ASUS RT-AX3000S (aarch64, 256 MB RAM) with OpenWrt 25.12.7. The package is built for aarch64 only. The installer asks for about 20 MB of free storage and 22 MB of available memory. The program used about 9 MB there.
 
-### The hardware I use
+## What it shows
 
-| Role | Device | What it does |
-| --- | --- | --- |
-| Gateway | BKHD H31XF-N150, x86-64, six ports, OpenWrt | PPPoE, routing, DHCP, DNS, proxy. The console runs here too |
-| Wireless AP | Xiaomi BE6500 Pro (RD08), stock firmware, SSH unlocked | Wired AP mode, Wi-Fi only |
+- Overview: state, latency and speed of each WAN line, traffic of the last 24 hours, Wi-Fi signal levels, services.
+- Topology: WAN lines, router, networks or ports, and devices with their live speed. A switch behind a port can be added by hand. If it supports SNMPv2, the link, speed and traffic of its ports are read from it.
+- Devices: name, address, where it is connected, signal and live speed. Devices can be renamed.
+- Hardware: processor, memory, storage, temperature, ports and Wi-Fi channels.
+- Speed test: runs in the browser against speed.cloudflare.com when you press the button.
 
-```text
-Modem ── Gateway ══ cable ══ Wireless AP ── phones, computers, smart home
-            └── read-only SSH ──┘
-```
+Everything in the original that changes the router was removed, and so were its database, Docker, storage and AI features. History is kept in memory only.
 
-### How the gateway gets Wi-Fi data
+## Install
 
-Rates, traffic, limits and proxying happen on the gateway and don't involve the AP. But only the AP knows which band a device uses and how strong its signal is. So the gateway logs in to the AP with an SSH key and runs read-only commands such as `trafficd`, `iwinfo` and `iw`. It never changes AP settings.
+Run one line at a time.
 
-- **Xiaomi routers ship with SSH disabled. You have to unlock it yourself first.** The method depends on the model and firmware version. Unlocking can brick the router or void its warranty, and a firmware update may undo it.
-- With several APs in a mesh, only the main one needs it.
-- Install `openssh-client` on the gateway, OpenWrt's built-in SSH client won't do. Then add the AP's address and key path to `apNodes` in `site.json`.
-- Without SSH everything else still works. You only miss Wi-Fi data such as signal, band and roaming.
-- For other brands, adapt [`agent/collect_wireless.go`](agent/collect_wireless.go), which parses the output of Xiaomi firmware.
+1. On your computer, copy the package to the router:
 
-### Requirements
+       scp -O homelab-lite-arm64.tar.gz root@ROUTER_IP:/root/
 
-| | |
-| --- | --- |
-| Architecture | x86-64 only. The chassis pictures show the gateway above |
-| System | OpenWrt with fw4 (nftables) and cgroup v2, and `curl` installed |
-| Network | WAN is PPPoE on `eth0` (`pppoe-wan`), LAN is `br-lan` |
-| Time zone | Daily totals and schedules use UTC+8 |
-| HTTPS | The included Caddy setup needs a domain on Cloudflare |
-| Optional | Docker, Mihomo (Nikki), Home Assistant, a Xiaomi AP with SSH unlocked |
+2. On the router, unpack it:
 
-Pages of missing optional parts stay empty. The rest works as usual.
+       cd /root && tar xzf homelab-lite-arm64.tar.gz && cd homelab-lite
 
-## Let an AI install it
+3. Check the router. This only reads:
 
-Paste this into a coding agent that can run commands on your computer, such as Claude Code or Codex:
+       sh install.sh check
 
-```text
-Install HomeLab OS on my router: https://github.com/imetn/homelab-os
+4. Install the files and set a password. This does not start the program:
 
-1. Download the project and read README.en.md, docs/INSTALL.en.md, SECURITY.md and agent/SITE_CONFIG.md.
-2. Ask me for the router's address and connect over SSH. Look, but change nothing yet: find out the model, CPU architecture, system version, network ports, WAN and LAN, disks, Docker, proxy and wireless APs. If my AP is a Xiaomi router, ask whether SSH is unlocked. If not, explain how and what the risks are, and let me decide. If I'd rather not, skip Wi-Fi data.
-3. Compare that with the verified setup in the README. Tell me what works as is, what needs adapting, what won't work, and what you plan to change. If my router isn't a good fit, say so. Wait for my approval.
-4. Back up the router's configuration to my computer first. Then write site.json to match my real network and deploy with the project's own script. Don't format any disk, and don't touch my existing WAN, firewall or proxy settings.
-5. When a password or token is needed, tell me how to enter it in my own terminal. Don't ask me to paste it into the chat.
-6. After installing, check every module: network, device controls, proxy, speed tests, storage, containers and the rescue page. Compare what the pages show with the router's real state. When something is wrong, read the code, find the cause, make it work and check again. The project does not promise to fit my environment, adapting it is your job. Ask me before any test that could cut the connection or affect other devices.
-7. Finish with a table showing whether each module works, lacks hardware or a service, or was not verified. Don't call anything working if you didn't test it. Then tell me how to open the console, update it and uninstall it.
-```
+       sh install.sh install
 
-To do it yourself, see the [install steps](docs/INSTALL.en.md). Reusable Agent Skills for installation, host service syncing, and read-only troubleshooting live under [`skills/`](skills/), documented in [AI integration & hardware adaptation](docs/AI_ADAPTATION.md).
+5. Start it. It will not start again after a reboot:
 
-The console runs as root. Keep it on your LAN or a trusted VPN, never on the public internet. See [SECURITY.md](SECURITY.md).
+       sh install.sh start
 
-## Contributing
+6. Open `https://ROUTER_IP:4180`. The router made the certificate itself, so the browser warns once.
 
-`pnpm install && pnpm dev` starts the web page, `pnpm test` runs the tests. [CONTRIBUTING.md](CONTRIBUTING.md) explains the structure and the rules.
+When you are happy with it, `sh install.sh enable` starts it at boot. `sh install.sh update` installs a newer package and keeps your settings. `sh install.sh uninstall` stops it and deletes all of its files.
+
+It writes only to `/opt/homelab-lite`, `/etc/homelab-lite` and `/etc/init.d/homelab-lite`. A firmware upgrade removes it.
+
+## Settings
+
+`/etc/homelab-lite/lite.json`, then `/etc/init.d/homelab-lite restart`.
+
+- `consoleSubnets`: the networks that may open the console. The default is `lan` plus a management network, if there is one.
+- `pingHost`: the IPv4 address that is pinged once a minute on every WAN line, also when nobody has the page open. The default is `1.1.1.1`.
+
+See [SECURITY.md](SECURITY.md) (Chinese) for the design and the known limits. In short: LAN only, HTTPS and a password, runs as root, never forward its port to the internet.
+
+## Build
+
+You need Go, Node.js and pnpm. Run `pnpm install`, then `sh deploy/lite/build.sh`.
+
+The lite version is in `agent/cmd/lite`, `lite` and `deploy/lite`. The rest belongs to the original project, which is described in [docs/upstream](docs/upstream/README.en.md).
+
+## Made with AI assistance
+
+The code, tests and documents of the lite version were written with Claude Code. The maintainer set the requirements, and installed and tried it on their own router. Judge for yourself whether that is good enough for yours.
 
 ## License
 
-[MITNC-1.0](LICENSE) (MIT + NO CLAUDE). Copyright (c) 2026 HomeLab OS contributors. The terms are close to MIT: you may use, change, share and sell it, as long as you keep the full license text. Anthropic and its affiliates are granted no rights. You may still use tools such as Claude to install and change this project for yourself. This is a source-available license, not an OSI-approved open source license.
-
-Includes [Liquid Glass UI](vendor/liquid-glass) (MIT) and map data from Natural Earth (public domain). Product names and logos belong to their owners and are only used to identify them. This project is not affiliated with any of them.
+[MITNC-1.0](LICENSE), the same as the original. It is a source-available license, not an OSI-approved open source license. Keep the whole license text when you pass it on, including the exclusion in section 2. The list of network card makers has its own license, see [OUI-LICENSE](deploy/lite/OUI-LICENSE).

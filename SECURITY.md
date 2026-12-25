@@ -1,35 +1,24 @@
-# Security
+# 安全說明
 
-[中文](#安全说明)
+這份說明只適用於精簡版。A short English summary is in [README.en.md](README.en.md#settings). 原專案的在 [docs/upstream/SECURITY.md](docs/upstream/SECURITY.md)。
 
-**Reporting**: use the private report on the Security tab of the repository, not a public issue. Include the version, the steps and the impact. Do not attach your `auth.json`, `site.json` or subscription addresses.
+**回報問題**：請用這個儲存庫 Security 頁的私密回報，不要開公開 issue。不要附上 `/etc/homelab-lite` 裡的任何檔案。
 
-**Design**
+**設計**
 
-- The console runs as root and can change the network. Keep it on your LAN or a trusted VPN, never forward it to the internet.
-- It listens on `127.0.0.1:4180`. Caddy provides HTTPS. Do not serve it over plain HTTP.
-- If `auth.json` is missing or damaged, the console locks. Only an explicit `"enabled": false` turns authentication off.
-
-**Known limits**
-
-- Trusted devices are recognized by MAC address, which others on the same LAN can forge. If that is a concern, do not add trusted devices and use the password only.
-- The rescue page on `:4443` is open to every device on the LAN and can lift device restrictions. It is there for when the console cannot be reached.
-- Whoever can read the data directory is as powerful as an administrator.
-
----
-
-# 安全说明
-
-**报告问题**：请用仓库 Security 页的私密报告，不要开公开 issue。附上版本、复现步骤和影响，不要附 `auth.json`、`site.json` 或订阅地址。
-
-**设计前提**
-
-- 控制台以 root 运行，能改动网络。只放在局域网或可信 VPN 里，不要映射到公网。
-- 程序只监听 `127.0.0.1:4180`，由 Caddy 提供 HTTPS，不要用明文 HTTP 提供服务。
-- `auth.json` 缺失或损坏时锁定，只有明确写入 `"enabled": false` 才关闭鉴权。
+- 只監聽路由器的 LAN 位址，埠號 4180，HTTPS。憑證由路由器自己產生，所以瀏覽器會警告一次。
+- 只有 `consoleSubnets` 裡的網段能連線，其他來源在 TLS 交握之前就會被關閉。不要從外網轉發這個埠號。
+- 需要密碼登入。`auth.json` 不存在或損壞時會鎖住，不會開放。
+- 沒有任何修改路由器設定的功能。網頁能寫入的只有它自己的資料：裝置名稱，以及拓撲圖上的交換器。
 
 **已知限制**
 
-- 可信终端按 MAC 识别，同一局域网内的人可以伪造。不能接受时不要添加可信终端，只用密码。
-- `:4443` 救援页面对局域网内所有设备开放，可以解除设备管控，供控制台打不开时自救。
-- 能读取数据目录的人等同于管理员。
+- 程式以 root 執行，因為要讀取連線表和 Wi-Fi 資訊。
+- 能讀取 `/etc/homelab-lite` 的人等同於控制台管理員。
+- 交換器的 SNMPv2 讀取字串以原文存在 `/etc/homelab-lite/layout.json`（只有 root 能讀），在網路上傳送時也不加密。
+
+**會送出的連線**
+
+- 每分鐘從每條外網線路 ping 一次 `1.1.1.1`，沒有人開網頁時也會。可以在 `lite.json` 的 `pingHost` 更改。
+- 有人開著網頁時：向你設定的交換器送出 SNMP 讀取要求，並向在線但沒有名稱的裝置各問一次名稱（mDNS）。
+- 按下測速時，由瀏覽器連到 speed.cloudflare.com，路由器不參與。

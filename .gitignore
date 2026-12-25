@@ -30,3 +30,5 @@ floorplan-layout.json
 
 # Local promo material
 /marketing/
+/dist-lite/
+/release/

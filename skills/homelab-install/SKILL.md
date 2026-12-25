@@ -17,7 +17,7 @@ Use this skill when the user asks to install, adapt, or upgrade HomeLab OS on th
 ## Workflow
 
 1. **Read project docs first**:
-   - `README.md` (or `README.en.md`)
+   - `docs/upstream/README.md` (or `docs/upstream/README.en.md`)
    - `docs/INSTALL.md`
    - `SECURITY.md`
    - `agent/SITE_CONFIG.md`
