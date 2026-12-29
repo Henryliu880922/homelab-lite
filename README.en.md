@@ -77,4 +77,4 @@ The code, tests and documents of the lite version were written with Claude Code.
 
 ## License
 
-[MIT License](LICENSE), the same as the original. Copyright (c) 2026 HomeLab OS contributors. Keep the copyright notice and the license text when you pass it on. The list of network card makers has its own license, see [OUI-LICENSE](deploy/lite/OUI-LICENSE).
+[MIT License](LICENSE), the same as the original. Copyright (c) 2026 HomeLab OS contributors. Keep the copyright notice and the license text when you pass it on. The list of network card makers has its own license, see [OUI-LICENSE](deploy/lite/OUI-LICENSE). The other third-party parts in the package are listed in [THIRD-PARTY-NOTICES](deploy/lite/THIRD-PARTY-NOTICES).

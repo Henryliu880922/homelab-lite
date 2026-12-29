@@ -28,4 +28,4 @@
 
 ## 授權
 
-[MIT 授權](LICENSE)，和原專案相同。版權所有 (c) 2026 HomeLab OS contributors。轉發時要保留版權聲明和授權全文。網路卡品牌清單另有授權，見 [OUI-LICENSE](deploy/lite/OUI-LICENSE)。
+[MIT 授權](LICENSE)，和原專案相同。版權所有 (c) 2026 HomeLab OS contributors。轉發時要保留版權聲明和授權全文。網路卡品牌清單另有授權，見 [OUI-LICENSE](deploy/lite/OUI-LICENSE)。安裝檔內其他第三方套件的授權見 [THIRD-PARTY-NOTICES](deploy/lite/THIRD-PARTY-NOTICES)。

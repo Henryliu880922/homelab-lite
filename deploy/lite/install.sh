@@ -82,7 +82,7 @@ install_files() {
 	chmod 700 "$DATA"
 	rm -rf "$APP/dist"
 	mkdir -p "$APP/dist/assets"
-	cp "$HERE/homelab-lite" "$APP/homelab-lite" && copy_pages && cp "$HERE/LICENSE" "$HERE/OUI-LICENSE" "$APP/" || die "複製失敗"
+	cp "$HERE/homelab-lite" "$APP/homelab-lite" && copy_pages && cp "$HERE/LICENSE" "$HERE/OUI-LICENSE" "$HERE/THIRD-PARTY-NOTICES" "$APP/" || die "複製失敗"
 	chmod 755 "$APP/homelab-lite"
 	if [ -f "$DATA/lite.json" ]; then
 		say "✓ 保留原有的 $DATA/lite.json"

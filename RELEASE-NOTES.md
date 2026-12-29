@@ -6,6 +6,8 @@
   English interface. It follows the browser language and can be switched at the top right or on the login page. The choice is kept in that browser. Installer messages stay in Traditional Chinese.
 - 授權改為標準 MIT，和原專案目前的授權相同。
   The license is now standard MIT, the same as the original project uses today.
+- 安裝檔附上第三方套件的授權聲明。
+  The package includes the notices of the third-party software in it.
 
 ## 1.0.0-lite.7
 
