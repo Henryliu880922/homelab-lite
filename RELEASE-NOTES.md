@@ -4,6 +4,8 @@
 
 - 新增英文介面。預設跟隨瀏覽器的語言，可以在右上角或登入頁切換，選擇會記在這個瀏覽器。安裝工具的訊息仍是繁體中文。
   English interface. It follows the browser language and can be switched at the top right or on the login page. The choice is kept in that browser. Installer messages stay in Traditional Chinese.
+- 授權改為標準 MIT，和原專案目前的授權相同。
+  The license is now standard MIT, the same as the original project uses today.
 
 ## 1.0.0-lite.7
 

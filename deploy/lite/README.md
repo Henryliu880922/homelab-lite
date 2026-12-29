@@ -1,6 +1,6 @@
 # HomeLab 精簡版（ASUS RT-AX3000S / OpenWrt aarch64）
 
-改自 [imetn/homelab-os](https://github.com/imetn/homelab-os)，授權見 `LICENSE`（MITNC-1.0）。轉發時要保留整份授權和第 2 節的排除條款。
+改自 [imetn/homelab-os](https://github.com/imetn/homelab-os)，授權見 `LICENSE`（MIT）。轉發時要保留版權聲明和授權全文。
 這是修改版，不是原作者發行的版本，有問題請不要回報給原作者。
 
 ## 安裝

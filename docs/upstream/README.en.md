@@ -88,6 +88,6 @@ The console runs as root. Keep it on your LAN or a trusted VPN, never on the pub
 
 ## License
 
-[MITNC-1.0](../../LICENSE) (MIT + NO CLAUDE). Copyright (c) 2026 HomeLab OS contributors. The terms are close to MIT: you may use, change, share and sell it, as long as you keep the full license text. Anthropic and its affiliates are granted no rights. You may still use tools such as Claude to install and change this project for yourself. This is a source-available license, not an OSI-approved open source license.
+[MIT License](../../LICENSE). Copyright (c) 2026 HomeLab OS contributors.
 
 Includes [Liquid Glass UI](../../vendor/liquid-glass) (MIT) and map data from Natural Earth (public domain). Product names and logos belong to their owners and are only used to identify them. This project is not affiliated with any of them.

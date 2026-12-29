@@ -28,4 +28,4 @@
 
 ## 授權
 
-[MITNC-1.0](LICENSE)，和原專案相同。這是「源碼可用」授權，不是 OSI 認可的開源授權。轉發時要保留整份授權，包括第 2 節的排除條款。網路卡品牌清單另有授權，見 [OUI-LICENSE](deploy/lite/OUI-LICENSE)。
+[MIT 授權](LICENSE)，和原專案相同。版權所有 (c) 2026 HomeLab OS contributors。轉發時要保留版權聲明和授權全文。網路卡品牌清單另有授權，見 [OUI-LICENSE](deploy/lite/OUI-LICENSE)。

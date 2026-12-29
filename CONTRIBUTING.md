@@ -33,7 +33,7 @@ Browser ── HTTPS ── Caddy ── homelab-agent (127.0.0.1:4180)
 | `demo/` | Live demo: the same page with a made-up home, running only in the browser. `pnpm demo` starts it. A new endpoint also needs an answer here |
 | `tests/` | Tests for the page and the deploy scripts |
 
-Commit titles look like `<emoji> <type>(scope): short description.` The body says what changed, how it was verified and how to roll it back. By contributing you agree to publish your work under [MITNC-1.0](LICENSE).
+Commit titles look like `<emoji> <type>(scope): short description.` The body says what changed, how it was verified and how to roll it back. By contributing you agree to publish your work under [MIT](LICENSE).
 
 ---
 
@@ -55,4 +55,4 @@ Commit titles look like `<emoji> <type>(scope): short description.` The body say
 - 改动网络必须走现有事务：先备份，再应用，没确认就回滚。
 - 不在有人使用的网络上做故障演练。
 
-提交标题格式为 `<emoji> <type>(scope): 简短描述.`，正文写改了什么、怎么验证、怎么回滚。提交贡献即表示同意以 [MITNC-1.0](LICENSE) 发布。
+提交标题格式为 `<emoji> <type>(scope): 简短描述.`，正文写改了什么、怎么验证、怎么回滚。提交贡献即表示同意以 [MIT](LICENSE) 发布。

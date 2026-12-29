@@ -88,6 +88,6 @@
 
 ## 许可证
 
-[MITNC-1.0](../../LICENSE)（MIT + NO CLAUDE）。版权所有 (c) 2026 HomeLab OS contributors。条款与 MIT 相近，可以使用、修改、分发和商用，须保留许可证全文；不授权给 Anthropic 及其关联方。你自己用 Claude 等工具安装和修改本项目不受限制。它属于源码可用许可证，不是 OSI 认可的开源许可证。
+[MIT License](../../LICENSE)。版权所有 (c) 2026 HomeLab OS contributors。
 
 包含 [Liquid Glass UI](../../vendor/liquid-glass)（MIT）和 Natural Earth 地图数据（公有领域）。产品名称与标志归各自所有者，仅用于识别，本项目与它们没有关联。
